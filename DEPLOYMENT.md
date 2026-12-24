@@ -69,27 +69,25 @@ docker network create edge
 - **`docker-publish.yml`** — on push to `main`, on `v*` tags, or manual dispatch:
   logs in to GHCR with the built-in `GITHUB_TOKEN`, builds the image with GitHub
   Actions layer cache, and pushes `:latest` and `:<sha>`. Needs no manual secrets.
-- **`deploy.yml`** — **manual only** (`workflow_dispatch`, `environment: production`).
-  SSHes to the server and runs `docker compose pull && docker compose up -d` in
-  `DEPLOY_PATH`.
+- **`deploy.yml`** — on push to `main` and manual dispatch, on a **self-hosted
+  runner on the user's Mac** (no SSH). It checks out the repo, logs in to GHCR,
+  then runs `docker compose pull`, `docker compose up -d` and `docker image prune -f`.
+  A concurrency group cancels an in-progress deploy when a newer one starts.
 
-### Required GitHub secrets (deploy)
+### GitHub secrets
 
-Configure these on the `production` environment before running the Deploy workflow:
+- **Deploy:** none. The runner authenticates to GHCR with the automatic
+  `GITHUB_TOKEN` (`packages: read`).
+- **Publish:** none beyond the automatic `GITHUB_TOKEN` (`packages: write`).
 
-| Secret | Purpose |
-| --- | --- |
-| `SERVER_HOST` | Deployment host (IP or DNS) |
-| `SERVER_USER` | SSH user on the host |
-| `SSH_PRIVATE_KEY` | Private key for that user |
-| `DEPLOY_PATH` | Directory on the host holding `docker-compose.yml` and `.env` |
+### Runner host prerequisites
 
-`docker-publish.yml` needs no extra secrets — it uses the automatic `GITHUB_TOKEN`
-with `packages: write`.
+The deploy host is the user's Mac running a self-hosted runner — see
+[`RUNNER-SETUP.md`](./RUNNER-SETUP.md). On that machine:
 
-### Server prerequisites
-
-- Docker + Compose installed; the `edge` network created (`docker network create edge`).
-- `docker-compose.yml` and a populated `.env` present in `DEPLOY_PATH`.
-- The GHCR package must be public, or run `docker login ghcr.io` on the host once
+- Docker Desktop installed and running.
+- The `edge` network created (`docker network create edge`).
+- The GHCR package must be public, or run `docker login ghcr.io` on the Mac once
   so `docker compose pull` can fetch the image.
+
+Until a runner is registered, deploy jobs queue and wait — they never fail red.
