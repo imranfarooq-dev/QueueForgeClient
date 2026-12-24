@@ -1,0 +1,16 @@
+node_modules
+.angular
+dist
+out-tsc
+.git
+.github
+.vscode
+coverage
+npm-debug.log
+yarn-error.log
+Dockerfile
+.dockerignore
+docker-compose.yml
+*.md
+.DS_Store
+Thumbs.db

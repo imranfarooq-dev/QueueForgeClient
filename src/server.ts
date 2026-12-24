@@ -25,6 +25,13 @@ const angularApp = new AngularNodeAppEngine();
  */
 
 /**
+ * Lightweight liveness probe used by Docker/compose healthchecks and the reverse proxy.
+ */
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
+/**
  * Serve static files from /browser
  */
 app.use(
