@@ -1,5 +1,7 @@
 # QueueForge — Frontend (Angular 21)
 
+[![CI](https://github.com/imranfarooq-dev/QueueForgeClient/actions/workflows/ci.yml/badge.svg)](https://github.com/imranfarooq-dev/QueueForgeClient/actions/workflows/ci.yml)
+
 A signals-based, SSR-enabled Angular 21 client for the **QueueForge** Spring Boot backend. Tailwind for styling, four routed pages: Dashboard, Jobs, Job detail, Admin.
 
 This frontend is the **operator UI** for the producer-side of QueueForge. You can:
